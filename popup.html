@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mute Narrador</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      width: 320px;
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #14171c;
+      color: #e7ebef;
+    }
+    header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #232831;
+    }
+    header .dot { width: 10px; height: 10px; border-radius: 50%; background: #555; }
+    header .dot.on { background: #2ecc71; box-shadow: 0 0 8px #2ecc71; }
+    header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+    section { padding: 12px 16px; border-bottom: 1px solid #232831; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row + .row { margin-top: 12px; }
+    label.main { font-size: 14px; font-weight: 500; }
+    .hint { font-size: 11px; color: #8b95a1; margin-top: 4px; line-height: 1.4; }
+
+    /* toggle */
+    .switch { position: relative; width: 44px; height: 24px; flex: 0 0 auto; }
+    .switch input { display: none; }
+    .slider {
+      position: absolute; inset: 0; background: #3a4250; border-radius: 999px;
+      cursor: pointer; transition: background .2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: transform .2s;
+    }
+    .switch input:checked + .slider { background: #2ecc71; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    input[type="range"] { width: 100%; accent-color: #2ecc71; }
+    .val { font-variant-numeric: tabular-nums; font-size: 12px; color: #9aa4b0; min-width: 38px; text-align: right; }
+
+    button.ghost {
+      background: #232831; color: #e7ebef; border: 1px solid #2f3744;
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    button.ghost:hover { background: #2a3140; }
+
+    .tracks { list-style: none; padding: 0; margin: 8px 0 0; }
+    .tracks li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; background: #1b1f26; border: 1px solid #262c35;
+      border-radius: 8px; margin-bottom: 6px; font-size: 13px;
+    }
+    .tracks .tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty { font-size: 12px; color: #8b95a1; }
+    .badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: #2f3744; color: #c4ccd6; }
+    .disabled { opacity: .45; pointer-events: none; }
+    footer { padding: 10px 16px; font-size: 11px; color: #6f7a86; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="dot" id="statusDot"></span>
+    <h1>Mute Narrador</h1>
+  </header>
+
+  <section>
+    <div class="row">
+      <span class="main">Processamento ativo</span>
+      <label class="switch">
+        <input type="checkbox" id="enabled" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="hint">Liga o filtro nesta aba. Se o site bloquear o áudio (CORS), o filtro não terá efeito — use as faixas abaixo, se houver.</div>
+  </section>
+
+  <section id="centerSection">
+    <div class="row">
+      <label class="main">Remover narração (centro)</label>
+      <span class="val" id="strengthVal">100%</span>
+    </div>
+    <input type="range" id="strength" min="0" max="100" step="5" value="100" />
+    <div class="hint">Cancela o canal central (modo karaokê), onde fica a narração. Valores altos podem afetar outros sons centralizados.</div>
+    <div class="row" style="margin-top:12px">
+      <span class="main">Mutar tudo</span>
+      <label class="switch">
+        <input type="checkbox" id="muted" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <div class="row">
+      <label class="main">Faixas de áudio detectadas</label>
+      <button class="ghost" id="rescan" style="width:auto;padding:6px 10px">Atualizar</button>
+    </div>
+    <ul class="tracks" id="trackList"></ul>
+    <div class="empty" id="trackEmpty">Nenhuma faixa múltipla detectada nesta aba.</div>
+  </section>
+
+  <footer>Funciona melhor quando o estéreo tem a narração no centro.</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
